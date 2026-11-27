@@ -9,7 +9,7 @@ import sys
 import time
 import urllib.request
 
-W, H = 720, 404           # format des cartes de galerie Notion (≈ 16:9), allégé
+W, H = 640, 360           # format des cartes de galerie Notion (16:9), allégé
 DELAY = 300               # centièmes de seconde par image (3 s)
 COLORS = 128              # palette réduite pour alléger le fichier
 GAP = 4                   # espace blanc entre les photos de la mosaïque
@@ -62,7 +62,7 @@ for group in groups:
             subprocess.run(
                 ["convert", "-delay", str(DELAY), "-loop", "0", str(mosaic), *frames,
                  "-resize", f"{W}x{H}^", "-gravity", "center", "-extent", f"{W}x{H}",
-                 "-dither", "FloydSteinberg", "-colors", str(COLORS),
+                 "-dither", "None", "-colors", str(COLORS),
                  "-layers", "Optimize", str(out / f"{slug}.gif")],
                 check=True,
             )
