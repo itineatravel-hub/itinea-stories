@@ -9,8 +9,10 @@ import sys
 import time
 import urllib.request
 
-W, H = 1000, 560          # format des cartes de galerie Notion (≈ 16:9)
-DELAY = 300               # centièmes de seconde par photo (3 s)
+W, H = 720, 404           # format des cartes de galerie Notion (≈ 16:9), allégé
+DELAY = 300               # centièmes de seconde par image (3 s)
+COLORS = 128              # palette réduite pour alléger le fichier
+GAP = 4                   # espace blanc entre les photos de la mosaïque
 
 root = pathlib.Path(__file__).parent
 out = root / "site" / "gifs"
@@ -45,10 +47,22 @@ for group in groups:
                 f = tmp / f"{slug}-{i}.jpg"
                 fetch(pid, f)
                 frames.append(str(f))
+            # 1re image : mosaïque 2×2 des 4 photos (visible même quand le GIF reste figé)
+            tw, th = W // 2 - GAP, H // 2 - GAP
+            tiles = []
+            for i, f in enumerate(frames):
+                t = tmp / f"{slug}-tile-{i}.jpg"
+                subprocess.run(["convert", f, "-resize", f"{tw}x{th}^", "-gravity", "center",
+                                "-extent", f"{tw}x{th}", str(t)], check=True)
+                tiles.append(str(t))
+            mosaic = tmp / f"{slug}-mosaic.jpg"
+            half = GAP // 2
+            subprocess.run(["montage", *tiles, "-tile", "2x2", "-geometry", f"+{half}+{half}",
+                            "-background", "white", str(mosaic)], check=True)
             subprocess.run(
-                ["convert", "-delay", str(DELAY), "-loop", "0", *frames,
+                ["convert", "-delay", str(DELAY), "-loop", "0", str(mosaic), *frames,
                  "-resize", f"{W}x{H}^", "-gravity", "center", "-extent", f"{W}x{H}",
-                 "-dither", "FloydSteinberg", "-colors", "256",
+                 "-dither", "FloydSteinberg", "-colors", str(COLORS),
                  "-layers", "Optimize", str(out / f"{slug}.gif")],
                 check=True,
             )
