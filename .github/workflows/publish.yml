@@ -1,4 +1,4 @@
-name: Publier les stories et les GIF
+name: Publier les stories et les cartes
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -19,25 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Installer ImageMagick
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
-      - name: Fabriquer les GIF
-        run: python3 build_gifs.py
       - name: Préparer le site
-        run: cp index.html steps.json robots.txt site/
-      - name: Aperçus de contrôle (branche apercus)
-        run: |
-          mkdir -p /tmp/apercus
-          for g in site/gifs/*.gif; do
-            n=$(basename "$g" .gif)
-            convert "$g[0]" "/tmp/apercus/$n-mosaique.png"
-            convert "$g" -coalesce "/tmp/apercus/$n-%d.png"
-          done
-          cd /tmp/apercus
-          git init -q -b apercus
-          git -c user.name=bot -c user.email=bot@users.noreply.github.com add -A
-          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "Aperçus des GIF"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" apercus
+        run: mkdir -p site && cp index.html cartes.html steps.json cards.json robots.txt site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
