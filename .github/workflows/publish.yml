@@ -1,4 +1,4 @@
-name: Publier les stories et les cartes
+name: Publier les cartes
 
 on:
   push:
@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Préparer le site
-        run: mkdir -p site && cp index.html cartes.html steps.json cards.json robots.txt site/
+        run: mkdir -p site && cp cartes.html cards.json robots.txt site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
