@@ -50,7 +50,10 @@ def make(small, big, out):
     x = int(561 - tw / 2)
     im.alpha_composite(lay, (x - 10, int(210 - th) - 10))
     im.alpha_composite(rays, (x + tw - RX + 4, 210 - RY))
-    lay2, _ = shadowed(small, ImageFont.truetype(FM, 50), 3, (25, 25, 55, 170))
+    ss = 50
+    while ImageFont.truetype(FM, ss).getlength(small) > 430:
+        ss -= 2
+    lay2, _ = shadowed(small, ImageFont.truetype(FM, ss), 3, (25, 25, 55, 170))
     im.alpha_composite(lay2, (int(262 - lay2.width / 2), int(66 - lay2.height / 2)))
     im.save(D / out)
 
