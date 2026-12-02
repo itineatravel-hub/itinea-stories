@@ -45,18 +45,15 @@
 <script>
 {
   const AUTO = 4500;
-  const U = (id, w) => "https://images.unsplash.com/photo-" + id + "?w=" + w + "&q=80&auto=format&fit=crop";
+  const U = (src, w) => /images\.unsplash\.com/.test(src) ? src.replace(/([?&])w=\d+/, "$1w=" + w) : src;
   const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
   const chev = '<svg viewBox="0 0 12 12" fill="none" stroke-width="1.6"><path d="M2 4.5l4 4 4-4"/></svg>';
   const grid = document.getElementById("grid");
   let cards = [];
 
+  // Le texte arrive déjà en HTML simple et échappé (gras, italique, liens) depuis sync_notion.py.
   function para(text) {
-    return text.split(/\n\s*\n/).map(p => {
-      let h = esc(p.trim()).replace(/\n/g, "<br>");
-      h = h.replace(/^(Durée conseillée\s*:)(.*)$/s, "<b>$1</b><b>$2</b>");
-      return "<p>" + h + "</p>";
-    }).join("");
+    return (text || "").split(/\n\s*\n/).filter(p => p.trim()).map(p => "<p>" + p.trim().replace(/\n/g, "<br>") + "</p>").join("");
   }
 
   function build(steps) {
@@ -80,7 +77,7 @@
     }).join("");
 
     cards = [...grid.querySelectorAll(".card")].map((el, i) => {
-      const c = {el, n: steps[i].photos.length, caps: steps[i].photos.map(p => p[1]), p: 0, t0: performance.now(), visible: false, hold: false};
+      const c = {el, n: Math.max(1, steps[i].photos.length), caps: steps[i].photos.map(p => p[1]), p: 0, t0: performance.now(), visible: false, hold: false};
       const media = el.querySelector(".media");
       c.track = el.querySelector(".track"); c.bars = [...el.querySelectorAll(".bar")]; c.cap = el.querySelector(".cap");
       show(c, 0);
@@ -121,13 +118,14 @@
     c.p = (k + c.n) % c.n; c.t0 = performance.now(); c.spent = 0;
     c.track.style.transform = "translateX(" + (-100 * c.p) + "%)";
     c.bars.forEach((b, j) => { b.classList.toggle("done", j < c.p); b.firstChild.style.width = j < c.p ? "100%" : "0"; });
-    c.cap.textContent = c.caps[c.p];
+    c.cap.textContent = c.caps[c.p] || "";
+    c.cap.style.display = c.caps[c.p] ? "" : "none";
   }
 
   function tick(now) {
     for (const c of cards) {
       if (!c.visible || document.hidden) continue;
-      if (c.hold) continue;
+      if (c.hold || c.bars.length < 2) continue;
       c.spent = now - c.t0;
       c.bars[c.p].firstChild.style.width = Math.min(100, c.spent / AUTO * 100) + "%";
       if (c.spent >= AUTO) show(c, c.p + 1);
@@ -135,11 +133,13 @@
     requestAnimationFrame(tick);
   }
 
-  fetch("cards.json").then(r => r.json()).then(groups => {
-    const id = location.hash.slice(1);
-    const g = groups.find(x => x.id === id) || groups[0];
-    document.title = "Étapes – " + g.title;
-    build(g.steps);
+  const q = new URLSearchParams(location.search);
+  const trip = (q.get("v") || "").replace(/[^0-9a-f]/gi, "");
+  const it = q.get("it");
+  fetch("data/" + trip + ".json", {cache: "no-store"}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(all => {
+    const steps = all.filter(st => !it || st.variante === "Itinéraire " + it || st.variante === it);
+    if (!steps.length) { grid.innerHTML = '<p class="msg">Aucune étape pour cet itinéraire.</p>'; return; }
+    build(steps);
   }).catch(() => { grid.innerHTML = '<p class="msg">Impossible de charger les étapes. Réessayez dans un instant.</p>'; });
 }
 </script>
