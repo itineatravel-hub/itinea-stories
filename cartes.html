@@ -7,6 +7,8 @@
 <title>Étapes du voyage</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   /* Charte Itinea Travel */
@@ -50,9 +52,20 @@
   .txt b{color:var(--teal-dark)}
   .txt a{color:var(--teal-dark)}
   .msg{padding:24px;text-align:center;color:var(--teal-dark)}
+  /* Carte du parcours */
+  .mapbox{max-width:560px;margin:0 auto;padding:16px 12px 0}
+  #map{height:340px;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08),0 6px 18px rgba(0,0,0,.08);background:#eef1f4;font-family:Ubuntu,sans-serif}
+  .pin{display:flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--coral);color:#fff;font:700 12px/1 Ubuntu,sans-serif;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);white-space:nowrap;transform:translate(-50%,-50%);position:absolute;left:0;top:0}
+  .leaflet-popup-content{font:400 13px/1.4 Ubuntu,sans-serif;color:#3d4655;margin:10px 14px}
+  .leaflet-popup-content b{display:block;font-size:15px;color:var(--navy);margin-bottom:2px}
+  .leaflet-popup-content a{color:var(--coral);font-weight:500;text-decoration:none}
+  .num{display:inline-block;min-width:20px;height:20px;line-height:20px;margin-right:8px;border-radius:10px;background:var(--coral);color:#fff;text-align:center;font-size:12px}
+  section.flash .card{animation:flash 1.4s ease}
+  @keyframes flash{0%,100%{box-shadow:0 1px 3px rgba(0,0,0,.08),0 6px 18px rgba(0,0,0,.08)}30%{box-shadow:0 0 0 4px var(--coral),0 6px 18px rgba(0,0,0,.08)}}
 </style>
 </head>
 <body>
+<div class="mapbox" id="mapbox" hidden><div id="map"></div></div>
 <main class="grid" id="grid"></main>
 <script>
 {
@@ -71,8 +84,8 @@
   function build(steps) {
     grid.innerHTML = steps.map((st, i) => {
       const nights = st.nights == null ? "" : " · " + st.nights + (st.nights > 1 ? " nuits" : " nuit");
-      return '<section>' +
-        '<div class="meta">' + esc(st.dates) + nights + '</div>' +
+      return '<section id="e' + i + '">' +
+        '<div class="meta"><span class="num">' + (i + 1) + '</span>' + esc(st.dates) + nights + '</div>' +
         '<article class="card" data-i="' + i + '">' +
           '<div class="media">' +
             '<div class="bars">' + st.photos.map(() => '<div class="bar"><i></i></div>').join("") + '</div>' +
@@ -126,6 +139,41 @@
     requestAnimationFrame(tick);
   }
 
+  function drawMap(steps) {
+    if (!window.L) return;
+    const groups = [];                       // une épingle par lieu (étapes au même endroit regroupées)
+    steps.forEach((st, i) => {
+      if (!st.loc) return;
+      const g = groups.find(g => Math.abs(g.lat - st.loc[0]) < 1e-4 && Math.abs(g.lng - st.loc[1]) < 1e-4);
+      if (g) g.items.push(i); else groups.push({lat: st.loc[0], lng: st.loc[1], items: [i]});
+    });
+    if (!groups.length) return;
+    document.getElementById("mapbox").hidden = false;
+    const map = L.map("map", {scrollWheelZoom: false, attributionControl: true, zoomControl: true});
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+      subdomains: "abcd", maxZoom: 18,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank">CARTO</a>'
+    }).addTo(map);
+    map.attributionControl.setPrefix(false);
+    const route = steps.filter(st => st.loc).map(st => [st.loc[0], st.loc[1]]);
+    if (route.length > 1) L.polyline(route, {color: "#48608a", weight: 3, opacity: .8, dashArray: "6 8"}).addTo(map);
+    groups.forEach(g => {
+      const label = g.items.map(i => i + 1).join(" · ");
+      const icon = L.divIcon({className: "", html: '<span class="pin">' + label + '</span>', iconSize: [0, 0]});
+      const html = g.items.map(i => '<b>' + (i + 1) + '. ' + esc(steps[i].name) + '</b>' + esc(steps[i].dates) +
+        ' · <a href="#e' + i + '" data-go="' + i + '">Voir l’étape</a>').join("<br><br>");
+      L.marker([g.lat, g.lng], {icon, riseOnHover: true, title: g.items.map(i => steps[i].name).join(" / ")}).addTo(map).bindPopup(html);
+    });
+    map.fitBounds(L.latLngBounds(groups.map(g => [g.lat, g.lng])), {padding: [40, 40], maxZoom: 10});
+    document.getElementById("map").addEventListener("click", e => {
+      const a = e.target.closest("[data-go]"); if (!a) return;
+      e.preventDefault();
+      const sec = document.getElementById("e" + a.dataset.go);
+      sec.scrollIntoView({behavior: "smooth", block: "start"});
+      sec.classList.remove("flash"); void sec.offsetWidth; sec.classList.add("flash");
+    });
+  }
+
   function show(c, k) {
     c.p = (k + c.n) % c.n; c.t0 = performance.now(); c.spent = 0;
     c.track.style.transform = "translateX(" + (-100 * c.p) + "%)";
@@ -152,6 +200,7 @@
     const steps = all.filter(st => !it || st.variante === "Itinéraire " + it || st.variante === it);
     if (!steps.length) { grid.innerHTML = '<p class="msg">Aucune étape pour cet itinéraire.</p>'; return; }
     build(steps);
+    if (q.get("carte") !== "0") drawMap(steps);
   }).catch(() => { grid.innerHTML = '<p class="msg">Impossible de charger les étapes. Réessayez dans un instant.</p>'; });
 }
 </script>
