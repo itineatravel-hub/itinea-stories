@@ -26,7 +26,7 @@ jobs:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
         run: python3 sync_notion.py
       - name: Préparer le site
-        run: cp cartes.html robots.txt site/
+        run: cp -r cartes.html robots.txt bandeaux site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
