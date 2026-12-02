@@ -23,8 +23,8 @@
   .grid{display:grid;grid-template-columns:1fr;gap:30px;max-width:560px;margin:0 auto;padding:16px 12px 32px}
   .meta{display:inline-block;margin:0 0 -14px 14px;position:relative;z-index:3;padding:7px 16px 8px;font:700 14px/1 Ubuntu,sans-serif;color:var(--white);background:var(--navy);
         clip-path:polygon(2% 8%,30% 0,62% 6%,98% 0,100% 45%,97% 100%,64% 93%,33% 100%,0 94%,3% 50%);transform:rotate(-1.2deg)}
-  .card{background:var(--teal);border-radius:14px;box-shadow:0 2px 4px rgba(42,120,138,.15),0 8px 22px rgba(42,120,138,.22);overflow:hidden}
-  .media{position:relative;aspect-ratio:3/2;background:var(--teal-dark);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:pointer}
+  .card{background:var(--white);border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.08),0 6px 18px rgba(0,0,0,.08);overflow:hidden}
+  .media{position:relative;aspect-ratio:3/2;background:#eef1f4;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:pointer}
   .track{display:flex;height:100%;transition:transform .35s ease}
   .track img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
   .bars{position:absolute;top:24px;left:16px;right:16px;display:flex;gap:10px;z-index:2}
@@ -38,17 +38,17 @@
   .cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:28px 14px 10px;font-size:12px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55));opacity:0;transition:opacity .25s}
   .media:hover .cap{opacity:1}
   .body{position:relative;padding:20px 20px 18px;border-top:4px solid var(--coral)}
-  h2{font:700 25px/1.2 Ubuntu,sans-serif;color:var(--white)}
-  .more{margin-top:10px;background:none;border:0;cursor:pointer;font:500 12px/1 Ubuntu,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--sun);display:inline-flex;align-items:center;gap:8px;padding:4px 0}
+  h2{font:700 25px/1.2 Ubuntu,sans-serif;color:var(--navy)}
+  .more{margin-top:10px;background:none;border:0;cursor:pointer;font:500 12px/1 Ubuntu,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--coral);display:inline-flex;align-items:center;gap:8px;padding:4px 0}
   .more svg{width:12px;height:12px;stroke:var(--coral);stroke-width:2;transition:transform .25s}
   .card.open .more svg{transform:rotate(180deg)}
   .txt{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
   .card.open .txt{grid-template-rows:1fr}
   .txt>div{overflow:hidden}
-  .txt p{font-size:15px;line-height:1.6;color:var(--white);margin-top:12px}
+  .txt p{font-size:15px;line-height:1.6;color:#3d4655;margin-top:12px}
   .txt p:first-child{margin-top:16px}
-  .txt b{color:var(--sun)}
-  .txt a{color:var(--sun)}
+  .txt b{color:var(--teal-dark)}
+  .txt a{color:var(--teal-dark)}
   .msg{padding:24px;text-align:center;color:var(--teal-dark)}
 </style>
 </head>
