@@ -140,6 +140,26 @@ def photo(b):
     return ["img/" + name, cap]
 
 
+_shown = []
+
+
+def place_of(props):
+    """Coordonnées de la propriété « lieu » (Localisation) : [lat, lng, nom] ou None."""
+    for name, v in props.items():
+        if v.get("type") != "place":
+            continue
+        pl = v.get("place") or {}
+        if not _shown:
+            _shown.append(1)
+            print("  (format du lieu reçu de Notion :", json.dumps(v, ensure_ascii=False)[:300], ")")
+        lat = pl.get("lat", pl.get("latitude"))
+        lng = pl.get("lon", pl.get("lng", pl.get("longitude")))
+        if lat is None or lng is None:
+            return None
+        return [float(lat), float(lng), pl.get("name") or ""]
+    return None
+
+
 def date_of(props, name):
     d = (props.get(name) or {}).get("date")
     return d["start"][:10] if d and d.get("start") else None
@@ -190,11 +210,12 @@ def main():
             label, nights = dates_label(a, d)
             desc = rich_html((p.get("Description") or {}).get("rich_text"))
             pics = [photo(b) for b in images(row["id"])]
+            loc = place_of(p)
             print(f"  {variante or '—'} · {name} · {label} · {len(pics)} photo(s)")
             trips.setdefault(tid, []).append({
                 "id": row["id"].replace("-", ""), "variante": variante, "name": name,
                 "statut": statut, "start": a, "dates": label, "nights": nights,
-                "text": desc, "photos": pics,
+                "text": desc, "photos": pics, "loc": loc,
             })
 
     for tid, steps in trips.items():
