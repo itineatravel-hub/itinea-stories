@@ -41,20 +41,26 @@ def shadowed(txt, font, angle, shadow):
     return lay.rotate(angle, resample=Image.BICUBIC, expand=True), (r - l, b - t)
 
 
+SY = 0.7    # écrasement vertical des pinceaux (1 = modèle d'origine)
+FT = 0.8    # taille du texte par rapport au modèle
+
+
 def make(small, big, out):
-    im = base.copy()
-    size = 86
+    im = base.resize((W, int(H * SY)), Image.LANCZOS)
+    r = rays.resize((rays.width, int(rays.height * SY * 1.15)), Image.LANCZOS) if SY != 1 else rays
+    size = int(86 * FT)
     while ImageFont.truetype(FB, size).getlength(big) > W - 260:
         size -= 4
     lay, (tw, th) = shadowed(big, ImageFont.truetype(FB, size), 0, (90, 40, 40, 90))
     x = int(561 - tw / 2)
-    im.alpha_composite(lay, (x - 10, int(210 - th) - 10))
-    im.alpha_composite(rays, (x + tw - RX + 4, 210 - RY))
-    ss = 50
+    by = int(210 * SY + 6)                       # ligne de base du grand mot
+    im.alpha_composite(lay, (x - 10, by - th - 10))
+    im.alpha_composite(r, (x + tw - RX + 4, by - int(RY * SY * 1.15)))
+    ss = int(50 * FT)
     while ImageFont.truetype(FM, ss).getlength(small) > 430:
         ss -= 2
     lay2, _ = shadowed(small, ImageFont.truetype(FM, ss), 3, (25, 25, 55, 170))
-    im.alpha_composite(lay2, (int(262 - lay2.width / 2), int(66 - lay2.height / 2)))
+    im.alpha_composite(lay2, (int(262 - lay2.width / 2), int(66 * SY + 2 - lay2.height / 2)))
     im.save(D / out)
 
 
