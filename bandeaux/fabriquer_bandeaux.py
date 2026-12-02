@@ -65,7 +65,7 @@ def make(small, big, out):
 
 
 TOUS = [("budget", "RÉCAP", "BUDGET"), ("vols", "ÉTAPE 1", "VOLS"), ("itineraire", "ÉTAPE 2", "ITINÉRAIRE"),
-        ("hebergement", "ÉTAPE 3", "HÉBERGEMENT"), ("transports", "ÉTAPE 4", "TRANSPORTS"), ("activites", "ÉTAPE 5", "ACTIVITÉS")]
+        ("hebergement", "ÉTAPE 3", "HÉBERGEMENTS"), ("transports", "ÉTAPE 4", "TRANSPORTS"), ("activites", "ÉTAPE 5", "ACTIVITÉS")]
 
 if __name__ == "__main__":
     if len(sys.argv) == 4:
