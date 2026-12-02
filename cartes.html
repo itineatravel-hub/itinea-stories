@@ -200,7 +200,7 @@
   const it = q.get("it");
   fetch("data/" + trip + ".json", {cache: "no-store"}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(all => {
     const steps = all.filter(st => !it || st.variante === "Itinéraire " + it || st.variante === it);
-    if (!steps.length) { grid.innerHTML = '<p class="msg">Aucune étape pour cet itinéraire.</p>'; return; }
+    if (!steps.length) { grid.innerHTML = '<p class="msg">Les étapes de cet itinéraire apparaîtront ici dès qu’elles seront ajoutées.</p>'; return; }
     if (q.get("vue") === "carte") {           // bloc carte seule
       document.body.classList.add("seule");
       drawMap(steps);

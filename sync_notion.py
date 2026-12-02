@@ -201,9 +201,9 @@ def main():
                 continue
             p = row["properties"]
             title = next((v for v in p.values() if v["type"] == "title"), None)
-            name = plain(title["title"]) if title else ""
+            name = plain(title["title"]).strip() if title else ""
             statut = ((p.get("Statut") or {}).get("select") or {}).get("name")
-            if not name or statut == "Écarté":
+            if not name or name.startswith("👉") or statut == "Écarté":
                 continue
             variante = ((p.get("Variante") or {}).get("select") or {}).get("name") or ""
             a, d = date_of(p, "Arrivée"), date_of(p, "Départ")
@@ -218,6 +218,10 @@ def main():
                 "text": desc, "photos": pics, "loc": loc,
             })
 
+    for db in dbs:                      # voyage sans étape : fichier vide plutôt qu'absent
+        t = trip_of(db)
+        if t:
+            trips.setdefault(t.replace("-", ""), [])
     for tid, steps in trips.items():
         steps.sort(key=lambda s: (s["start"] is None, s["start"] or "", s["name"]))
         (out_data / f"{tid}.json").write_text(json.dumps(steps, ensure_ascii=False), encoding="utf-8")
