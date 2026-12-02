@@ -23,8 +23,8 @@
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html,body{background:transparent;color:var(--white);font-family:Ubuntu,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
   .grid{display:grid;grid-template-columns:1fr;gap:30px;max-width:560px;margin:0 auto;padding:16px 12px 32px}
-  .meta{display:inline-block;margin:0 0 -14px 14px;position:relative;z-index:3;padding:7px 16px 8px;font:700 14px/1 Ubuntu,sans-serif;color:var(--white);background:var(--navy);
-        clip-path:polygon(2% 8%,30% 0,62% 6%,98% 0,100% 45%,97% 100%,64% 93%,33% 100%,0 94%,3% 50%);transform:rotate(-1.2deg)}
+  .meta{display:inline-block;margin:0 0 -16px 10px;position:relative;z-index:3;padding:13px 28px 14px 24px;font:500 15px/1 Ubuntu,sans-serif;color:var(--white);
+        background:url("bandeaux/etiquette.png") center/100% 100% no-repeat;text-shadow:1px 2px 3px rgba(30,30,60,.45)}
   .card{background:var(--white);border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.08),0 6px 18px rgba(0,0,0,.08);overflow:hidden}
   .media{position:relative;aspect-ratio:3/2;background:#eef1f4;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:pointer}
   .track{display:flex;height:100%;transition:transform .35s ease}
@@ -59,7 +59,7 @@
   .leaflet-popup-content{font:400 13px/1.4 Ubuntu,sans-serif;color:#3d4655;margin:10px 14px}
   .leaflet-popup-content b{display:block;font-size:15px;color:var(--navy);margin-bottom:2px}
   .leaflet-popup-content a{color:var(--coral);font-weight:500;text-decoration:none}
-  .num{display:inline-block;min-width:20px;height:20px;line-height:20px;margin-right:8px;border-radius:10px;background:var(--coral);color:#fff;text-align:center;font-size:12px}
+  .num{display:inline-block;text-shadow:none;min-width:20px;height:20px;line-height:20px;margin-right:8px;border-radius:10px;background:var(--coral);color:#fff;text-align:center;font-size:12px}
   section.flash .card{animation:flash 1.4s ease}
   @keyframes flash{0%,100%{box-shadow:0 1px 3px rgba(0,0,0,.08),0 6px 18px rgba(0,0,0,.08)}30%{box-shadow:0 0 0 4px var(--coral),0 6px 18px rgba(0,0,0,.08)}}
 </style>
