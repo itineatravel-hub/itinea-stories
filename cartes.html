@@ -54,6 +54,8 @@
   .msg{padding:24px;text-align:center;color:var(--teal-dark)}
   /* Carte du parcours */
   .mapbox{max-width:560px;margin:0 auto;padding:16px 12px 0}
+  body.seule .mapbox{max-width:none;padding:6px}
+  body.seule #map{height:calc(100vh - 12px);min-height:260px}
   #map{height:340px;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08),0 6px 18px rgba(0,0,0,.08);background:#eef1f4;font-family:Ubuntu,sans-serif}
   .pin{display:flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--coral);color:#fff;font:700 12px/1 Ubuntu,sans-serif;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);white-space:nowrap;transform:translate(-50%,-50%);position:absolute;left:0;top:0}
   .leaflet-popup-content{font:400 13px/1.4 Ubuntu,sans-serif;color:#3d4655;margin:10px 14px}
@@ -161,7 +163,7 @@
       const label = g.items.map(i => i + 1).join(" · ");
       const icon = L.divIcon({className: "", html: '<span class="pin">' + label + '</span>', iconSize: [0, 0]});
       const html = g.items.map(i => '<b>' + (i + 1) + '. ' + esc(steps[i].name) + '</b>' + esc(steps[i].dates) +
-        ' · <a href="#e' + i + '" data-go="' + i + '">Voir l’étape</a>').join("<br><br>");
+        (document.body.classList.contains("seule") ? '' : ' · <a href="#e' + i + '" data-go="' + i + '">Voir l’étape</a>')).join("<br><br>");
       L.marker([g.lat, g.lng], {icon, riseOnHover: true, title: g.items.map(i => steps[i].name).join(" / ")}).addTo(map).bindPopup(html);
     });
     map.fitBounds(L.latLngBounds(groups.map(g => [g.lat, g.lng])), {padding: [40, 40], maxZoom: 10});
@@ -199,8 +201,13 @@
   fetch("data/" + trip + ".json", {cache: "no-store"}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(all => {
     const steps = all.filter(st => !it || st.variante === "Itinéraire " + it || st.variante === it);
     if (!steps.length) { grid.innerHTML = '<p class="msg">Aucune étape pour cet itinéraire.</p>'; return; }
+    if (q.get("vue") === "carte") {           // bloc carte seule
+      document.body.classList.add("seule");
+      drawMap(steps);
+      return;
+    }
     build(steps);
-    if (q.get("carte") !== "0") drawMap(steps);
+    if (q.get("carte") === "1") drawMap(steps);
   }).catch(() => { grid.innerHTML = '<p class="msg">Impossible de charger les étapes. Réessayez dans un instant.</p>'; });
 }
 </script>
