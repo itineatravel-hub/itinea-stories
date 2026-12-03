@@ -152,13 +152,12 @@
     if (!groups.length) return;
     document.getElementById("mapbox").hidden = false;
     const map = L.map("map", {scrollWheelZoom: false, attributionControl: true, zoomControl: true});
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    L.tileLayer("https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png", {   // fond OSM France : noms de lieux en français
+      subdomains: "abc",
       maxZoom: 18,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> · <a href="https://www.openstreetmap.fr" target="_blank">OSM France</a>'
     }).addTo(map);
     map.attributionControl.setPrefix(false);
-    const route = steps.filter(st => st.loc).map(st => [st.loc[0], st.loc[1]]);
-    if (route.length > 1) L.polyline(route, {color: "#48608a", weight: 3, opacity: .8, dashArray: "6 8"}).addTo(map);
     groups.forEach(g => {
       const label = g.items.map(i => i + 1).join(" · ");
       const icon = L.divIcon({className: "", html: '<span class="pin">' + label + '</span>', iconSize: [0, 0]});
