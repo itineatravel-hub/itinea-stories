@@ -209,13 +209,14 @@ def main():
             a, d = date_of(p, "Arrivée"), date_of(p, "Départ")
             label, nights = dates_label(a, d)
             desc = rich_html((p.get("Description") or {}).get("rich_text"))
+            resume = rich_html((p.get("Résumé") or {}).get("rich_text"))
             pics = [photo(b) for b in images(row["id"])]
             loc = place_of(p)
             print(f"  {variante or '—'} · {name} · {label} · {len(pics)} photo(s)")
             trips.setdefault(tid, []).append({
                 "id": row["id"].replace("-", ""), "variante": variante, "name": name,
                 "statut": statut, "start": a, "dates": label, "nights": nights,
-                "text": desc, "photos": pics, "loc": loc,
+                "text": desc, "resume": resume, "photos": pics, "loc": loc,
             })
 
     for db in dbs:                      # voyage sans étape : fichier vide plutôt qu'absent
