@@ -65,6 +65,29 @@ def paginate(method, path, body=None):
         cursor = res["next_cursor"]
 
 
+_pages = {}
+
+
+def hebergements(props):
+    """Hébergement(s) relié(s) au jour : nom + lien de réservation."""
+    out = []
+    for r in (props.get("Hébergement") or {}).get("relation") or []:
+        pid = r["id"]
+        try:
+            if pid not in _pages:
+                _pages[pid] = call("GET", f"/pages/{pid}")
+            hp = _pages[pid].get("properties", {})
+        except RuntimeError as e:
+            print(f"    (hébergement {pid} illisible : {e})")
+            continue
+        t = next((v for v in hp.values() if v["type"] == "title"), None)
+        nom = plain(t["title"]).strip() if t else ""
+        lien = (hp.get("Lien") or {}).get("url") or ""
+        if nom:
+            out.append({"nom": nom, "lien": lien})
+    return out
+
+
 def plain(rt):
     return "".join(t.get("plain_text", "") for t in rt or [])
 
@@ -211,12 +234,13 @@ def main():
             desc = rich_html((p.get("Description") or {}).get("rich_text"))
             resume = rich_html((p.get("Résumé") or {}).get("rich_text"))
             pics = [photo(b) for b in images(row["id"])]
+            heb = hebergements(p)
             loc = place_of(p)
             print(f"  {variante or '—'} · {name} · {label} · {len(pics)} photo(s)")
             trips.setdefault(tid, []).append({
                 "id": row["id"].replace("-", ""), "variante": variante, "name": name,
                 "statut": statut, "start": a, "dates": label, "nights": nights,
-                "text": desc, "resume": resume, "photos": pics, "loc": loc,
+                "text": desc, "resume": resume, "photos": pics, "loc": loc, "heb": heb,
             })
 
     for db in dbs:                      # voyage sans étape : fichier vide plutôt qu'absent
