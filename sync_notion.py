@@ -6,7 +6,8 @@ Sortie :
   site/img/<id-du-bloc>.<ext>     photos importées dans Notion (leurs liens Notion expirent)
 
 Dans Notion, chaque étape fournit :
-  Nom, Variante (Itinéraire 1, 2…), Statut, Arrivée, Départ, Description
+  Nom, Variante (Itinéraire 1, 2…), Statut, Arrivée, Départ, Description,
+  Hébergement et Activités (relations : nom et lien affichés sur la carte)
   et les photos de la page (blocs image, y compris dans des colonnes), avec leur légende.
 """
 import datetime as dt
@@ -85,6 +86,33 @@ def hebergements(props):
         lien = (hp.get("Lien") or {}).get("url") or ""
         if nom:
             out.append({"nom": nom, "lien": lien})
+    return out
+
+
+def activites(props):
+    """Activités reliées au jour : nom, fiche Notion, date éventuelle (les annulées et supprimées sont ignorées)."""
+    out = []
+    for r in (props.get("Activités") or {}).get("relation") or []:
+        pid = r["id"]
+        try:
+            if pid not in _pages:
+                _pages[pid] = call("GET", f"/pages/{pid}")
+            page = _pages[pid]
+        except RuntimeError as e:
+            print(f"    (activité {pid} illisible : {e})")
+            continue
+        if page.get("archived") or page.get("in_trash"):
+            continue
+        ap = page.get("properties", {})
+        if ((ap.get("Statut") or {}).get("select") or {}).get("name") == "Annulé":
+            continue
+        t = next((v for v in ap.values() if v["type"] == "title"), None)
+        nom = plain(t["title"]).strip() if t else ""
+        d = next((v.get("date") for v in ap.values() if v["type"] == "date" and v.get("date")), None)
+        if nom:
+            out.append({"nom": nom, "lien": page.get("public_url") or page.get("url") or "",
+                        "date": (d or {}).get("start") or ""})
+    out.sort(key=lambda x: (x["date"] == "", x["date"], x["nom"]))
     return out
 
 
@@ -235,12 +263,14 @@ def main():
             resume = rich_html((p.get("Résumé") or {}).get("rich_text"))
             pics = [photo(b) for b in images(row["id"])]
             heb = hebergements(p)
+            act = activites(p)
             loc = place_of(p)
             print(f"  {variante or '—'} · {name} · {label} · {len(pics)} photo(s)")
             trips.setdefault(tid, []).append({
                 "id": row["id"].replace("-", ""), "variante": variante, "name": name,
                 "statut": statut, "start": a, "dates": label, "nights": nights,
                 "text": desc, "resume": resume, "photos": pics, "loc": loc, "heb": heb,
+                "act": act,
             })
 
     for db in dbs:                      # voyage sans étape : fichier vide plutôt qu'absent
